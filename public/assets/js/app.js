@@ -94,7 +94,7 @@
 
   function selectedRateCents() {
     const selected = lotSelect.options[lotSelect.selectedIndex];
-    return Number(selected.dataset.rate || 1895);
+    return Number(selected.dataset.rate || 2095);
   }
 
   function selectedLabel(select) {

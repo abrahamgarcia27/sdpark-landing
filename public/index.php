@@ -200,7 +200,7 @@ function render_reservation_form(
 
           <div class="estimate" aria-live="polite">
             <span>Estimated total</span>
-            <strong data-estimate-total>$18.95</strong>
+            <strong data-estimate-total>$<?= number_format(($lots[$defaultLot]['daily_rate_cents'] + access_fee_cents()) / 100, 2) ?></strong>
             <small>Includes access fee</small>
           </div>
 
@@ -264,7 +264,7 @@ function render_reservation_form(
       <div class="container rate-band__grid">
         <div class="rate-band__content">
           <p class="promo-badge">Coupon savings</p>
-          <h2>Save $6 every day you park</h2>
+          <h2>Save $4 every day you park</h2>
           <p>Reserve with the SD Park coupon rate and keep more money for your trip. Airport and cruise shuttle service is included.</p>
           <div class="rate-band__actions">
             <a class="button button--light" href="#airport-parking">Reserve Airport Parking</a>
@@ -276,9 +276,9 @@ function render_reservation_form(
             <span>Regular</span>
             <del>$24.95</del>
           </div>
-          <strong>$18.95</strong>
+          <strong>$20.95</strong>
           <small>Coupon daily rate</small>
-          <em>$6/day savings</em>
+          <em>$4/day savings</em>
         </a>
       </div>
     </section>
@@ -299,7 +299,7 @@ function render_reservation_form(
           </div>
         </div>
 
-        <?php render_reservation_form($lots, $times, $now, $recaptchaSiteKey, ['lot-a', 'lot-b'], 'lot-a', '$18.95 daily rate', 'Reserve Lot A or Lot B now. Payment is not required today.'); ?>
+        <?php render_reservation_form($lots, $times, $now, $recaptchaSiteKey, ['lot-a', 'lot-b'], 'lot-a', '$20.95 daily rate', 'Reserve Lot A or Lot B now. Payment is not required today.'); ?>
       </div>
     </section>
 

@@ -10,17 +10,17 @@ function parking_lots(): array
         'lot-a' => [
             'name' => 'Lot A - Airport Parking',
             'address' => '3405 Pacific Highway, San Diego, CA 92101',
-            'daily_rate_cents' => 1895,
+            'daily_rate_cents' => 2095,
         ],
         'lot-b' => [
             'name' => 'Lot B - Airport Parking',
             'address' => '3275 Pacific Highway, San Diego, CA 92101',
-            'daily_rate_cents' => 1895,
+            'daily_rate_cents' => 2095,
         ],
         'cruise' => [
             'name' => 'Cruise Parking',
             'address' => '3405 Pacific Highway, San Diego, CA 92101',
-            'daily_rate_cents' => 1895,
+            'daily_rate_cents' => 2095,
         ],
     ];
 }

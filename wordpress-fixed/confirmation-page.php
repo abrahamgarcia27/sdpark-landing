@@ -86,9 +86,9 @@ if ($days_diff == 1) {
     $parking_rate = '24.95';
     $pricing_display = '$24.95/24 hours';
 } else {
-    // For multi-day reservations, use $18.95 rate
-    $parking_rate = '18.95';
-    $pricing_display = '$18.95/24 hours';
+    // For multi-day reservations, use $20.95 rate
+    $parking_rate = '20.95';
+    $pricing_display = '$20.95/24 hours';
 }
 
 // Set lot info based on selected lot

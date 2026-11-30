@@ -139,19 +139,19 @@ El redondeo se conserva para calcular dias facturables despues de validar la dur
 
 ## 4. Tarifa de un dia
 
-Si el cupon de $18.95 debe aplicar tambien a una estancia de exactamente 24 horas, modifica ambos sitios que definen la tarifa normal.
+Si el cupon de $20.95 debe aplicar tambien a una estancia de exactamente 24 horas, modifica ambos sitios que definen la tarifa normal.
 
 En `email-reservation.php`, sustituye el `if ($days_diff == 1)` de las lineas 32-36 por:
 
 ```php
-$parking_rate = '18.95';
+$parking_rate = '20.95';
 ```
 
 En `confirmation-page.php`, sustituye el bloque de las lineas 72-80 por:
 
 ```php
-$parking_rate = '18.95';
-$pricing_display = '$18.95/24 hours';
+$parking_rate = '20.95';
+$pricing_display = '$20.95/24 hours';
 ```
 
 Asi el correo y la pantalla utilizan la misma tarifa. El fee de $4.75 permanece en su calculo actual. Cruise obtiene sus tarifas de ACF y requiere revisar esos valores si tambien aparecen tarifas incorrectas.
