@@ -202,6 +202,7 @@ function render_reservation_form(
             <span>Estimated total</span>
             <strong data-estimate-total>$<?= number_format(($lots[$defaultLot]['daily_rate_cents'] + access_fee_cents()) / 100, 2) ?></strong>
             <small>Includes access fee</small>
+            <small>Rates subject to change without notice.</small>
           </div>
 
           <p class="step-error" data-step-error="2" aria-live="polite"></p>
@@ -279,6 +280,7 @@ function render_reservation_form(
           <strong>$20.95</strong>
           <small>Coupon daily rate</small>
           <em>$4/day savings</em>
+          <small class="rate-notice">Rates subject to change without notice.</small>
         </a>
       </div>
     </section>

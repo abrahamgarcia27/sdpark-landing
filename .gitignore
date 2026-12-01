@@ -5,3 +5,5 @@
 /storage/processed/*.json
 /storage/api-payloads/*.json
 .DS_Store
+/wordpress-rate-notice/
+/wordpress-fixed/
