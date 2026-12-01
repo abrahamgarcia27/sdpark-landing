@@ -38,6 +38,9 @@ function reservation_email_text(array $payload, string $audience): string
         $lines[] = $label . ': ' . $value;
     }
 
+    $lines[] = '';
+    $lines[] = 'Rates subject to change without notice.';
+
     return implode("\n", $lines);
 }
 
@@ -129,6 +132,7 @@ function reservation_email_template(array $context, string $adminIntro): string
         . '<b style="color:#ce363f;">' . e($context['title']) . '</b><br>'
         . $context['lot_address'] . '<br>Phone: ' . e($context['lot_phone']) . ' <br>'
         . 'Pricing: <b>' . e($context['rate']) . '/24 hours</b> <br>'
+        . '<strong>Rates subject to change without notice.</strong><br>'
         . 'Lock $20.95 Rate By Presenting <a href="' . e($context['coupon_url']) . '">Coupon</a> <br>'
         . '**Restrictions Apply** <br><br><br></td>'
         . '<td height="10" class="mobileOn">&nbsp;</td>'

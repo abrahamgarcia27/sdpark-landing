@@ -461,6 +461,7 @@
                     </div>
                 </div>
 
+                <p style="font-size:14px!important;line-height:1.5!important;font-weight:600!important;color:#333;margin:12px 0 0!important;">Rates subject to change without notice.</p>
                 <button id="send-reservations" type="submit" class="btn btn-primary mt-3" style="color:#ffffff">Send</button>
 
                 <div class="hidde-content" id="loader-content">
