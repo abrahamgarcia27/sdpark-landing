@@ -316,7 +316,6 @@ function render_reservation_form(
             <li>Free shuttle service to and from cruise terminals</li>
             <li>Competitive daily rates</li>
             <li>Secure parking with convenient access</li>
-            <li>Regular-size parking spots for standard vehicles</li>
           </ul>
         </div>
       </div>
