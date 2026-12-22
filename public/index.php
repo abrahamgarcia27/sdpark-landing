@@ -49,6 +49,9 @@ function render_reservation_form(
         data-current-date="<?= htmlspecialchars($now->format('Y-m-d')) ?>"
         data-current-time="<?= htmlspecialchars($now->format('H:i')) ?>"
         data-min-reservation-days="<?= min_reservation_days() ?>"
+        data-coupon-min-days="<?= COUPON_MIN_DAYS ?>"
+        data-regular-rate="<?= REGULAR_RATE_CENTS ?>"
+        data-time-zone="<?= htmlspecialchars(app_timezone()->getName()) ?>"
         data-restricted-dates="<?= htmlspecialchars(json_encode(restricted_reservation_dates()), ENT_QUOTES, 'UTF-8') ?>"
         data-access-fee-cents="<?= access_fee_cents() ?>"
         data-recaptcha-site-key="<?= htmlspecialchars($recaptchaSiteKey) ?>"
@@ -170,7 +173,7 @@ function render_reservation_form(
                   data-lot-pill="<?= htmlspecialchars($key) ?>"
                 >
                   <strong><?= htmlspecialchars($shortName) ?></strong>
-                  <span>$<?= number_format($lot['daily_rate_cents'] / 100, 2) ?>/day</span>
+                  <span data-lot-rate="<?= $lot['daily_rate_cents'] ?>">$<?= number_format(REGULAR_RATE_CENTS / 100, 2) ?>/day</span>
                 </button>
               <?php endforeach; ?>
             </div>
@@ -200,7 +203,8 @@ function render_reservation_form(
 
           <div class="estimate" aria-live="polite">
             <span>Estimated total</span>
-            <strong data-estimate-total>$<?= number_format(($lots[$defaultLot]['daily_rate_cents'] + access_fee_cents()) / 100, 2) ?></strong>
+            <strong data-estimate-total></strong>
+            <small data-rate-note></small>
             <small>Includes access fee</small>
             <small>Rates subject to change without notice.</small>
           </div>
@@ -265,8 +269,8 @@ function render_reservation_form(
       <div class="container rate-band__grid">
         <div class="rate-band__content">
           <p class="promo-badge">Coupon savings</p>
-          <h2>Save $4 every day you park</h2>
-          <p>Reserve with the SD Park coupon rate and keep more money for your trip. Airport and cruise shuttle service is included.</p>
+          <h2>Save $4/day on stays of 2+ days</h2>
+          <p>Present your coupon at exit for stays of at least 48 hours. Shorter stays are $24.95/day. Airport and cruise shuttle service is included.</p>
           <div class="rate-band__actions">
             <a class="button button--light" href="#airport-parking">Reserve Airport Parking</a>
             <a class="button button--outline-light" href="#cruise-parking">Reserve Cruise Parking</a>
@@ -278,7 +282,7 @@ function render_reservation_form(
             <del>$24.95</del>
           </div>
           <strong>$20.95</strong>
-          <small>Coupon daily rate</small>
+          <small>Coupon daily rate · 48-hour minimum</small>
           <em>$4/day savings</em>
           <small class="rate-notice">Rates subject to change without notice.</small>
         </a>
@@ -301,13 +305,13 @@ function render_reservation_form(
           </div>
         </div>
 
-        <?php render_reservation_form($lots, $times, $now, $recaptchaSiteKey, ['lot-a', 'lot-b'], 'lot-a', '$20.95 daily rate', 'Reserve Lot A or Lot B now. Payment is not required today.'); ?>
+        <?php render_reservation_form($lots, $times, $now, $recaptchaSiteKey, ['lot-a', 'lot-b'], 'lot-a', 'Airport parking reservation', 'Lot A or B: $24.95/day or $20.95/day with a coupon for stays of 48 hours or more. Pay at exit.'); ?>
       </div>
     </section>
 
     <section class="reservation-section reservation-section--cruise" id="cruise-parking">
       <div class="container reservation-section__grid reservation-section__grid--reverse">
-        <?php render_reservation_form($lots, $times, $now, $recaptchaSiteKey, ['cruise'], 'cruise', 'Cruise parking reservation', 'Reserve your cruise parking now. Payment is not required today.'); ?>
+        <?php render_reservation_form($lots, $times, $now, $recaptchaSiteKey, ['cruise'], 'cruise', 'Cruise parking reservation', '$24.95/day or $20.95/day with a coupon for stays of 48 hours or more. Pay at exit.'); ?>
         <div class="reservation-section__content">
           <p class="eyebrow">Cruise parking</p>
           <h2>Parking for the Port of San Diego</h2>

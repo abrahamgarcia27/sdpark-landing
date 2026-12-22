@@ -38,8 +38,8 @@ function reservation_payload_from_form(array $reservation, string $reservationId
 {
     $lots = parking_lots();
     $lot = $lots[$reservation['lot']] ?? $lots['lot-a'];
-    $days = reservation_days($reservation);
-    $parkingSubtotalCents = reservation_total_cents($reservation);
+    $pricing = reservation_pricing($reservation);
+    $parkingSubtotalCents = $pricing['subtotal_cents'];
     $accessFeeCents = access_fee_cents();
     $totalCents = $parkingSubtotalCents + $accessFeeCents;
 
@@ -64,8 +64,9 @@ function reservation_payload_from_form(array $reservation, string $reservationId
             'dropoff_time' => $reservation['dropoff_time'],
             'pickup_date' => $reservation['pickup_date'],
             'pickup_time' => $reservation['pickup_time'],
-            'days' => $days,
-            'daily_rate_cents' => $lot['daily_rate_cents'],
+            'days' => $pricing['days'],
+            'daily_rate_cents' => $pricing['daily_rate_cents'],
+            'coupon_eligible' => $pricing['coupon_eligible'],
         ],
         'payment' => [
             'provider' => 'none',
@@ -217,7 +218,7 @@ function reservation_display_rows(array $payload): array
         'Drop Off' => $payload['parking']['dropoff_date'] . ' ' . $payload['parking']['dropoff_time'],
         'Pick-Up' => $payload['parking']['pickup_date'] . ' ' . $payload['parking']['pickup_time'],
         'Days' => (string) $payload['parking']['days'],
-        'Coupon Daily Rate' => money_from_cents((int) $payload['parking']['daily_rate_cents'], $currency),
+        (($payload['parking']['coupon_eligible'] ?? true) ? 'Coupon Daily Rate' : 'Regular Daily Rate') => money_from_cents((int) $payload['parking']['daily_rate_cents'], $currency),
         'Parking Subtotal' => money_from_cents(reservation_parking_subtotal_cents_from_payload($payload), $currency),
         $accessFeeLabel => money_from_cents(reservation_access_fee_cents_from_payload($payload), $currency),
         'Estimated Total' => money_from_cents(reservation_total_cents_from_payload($payload), $currency),
@@ -242,6 +243,7 @@ function reservation_public_view(array $payload): array
         'pickup' => $payload['parking']['pickup_date'] . ' at ' . $payload['parking']['pickup_time'],
         'days' => (string) $payload['parking']['days'],
         'daily_rate' => money_from_cents((int) $payload['parking']['daily_rate_cents'], $currency),
+        'coupon_eligible' => $payload['parking']['coupon_eligible'] ?? true,
         'parking_subtotal' => money_from_cents(reservation_parking_subtotal_cents_from_payload($payload), $currency),
         'access_fee_label' => reservation_access_fee_label($payload),
         'access_fee' => money_from_cents(reservation_access_fee_cents_from_payload($payload), $currency),

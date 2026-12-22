@@ -91,6 +91,7 @@ function reservation_email_context(array $payload): array
         'pickup_time' => email_time((string) $payload['parking']['pickup_time']),
         'days' => (string) $payload['parking']['days'],
         'rate' => $rate,
+        'coupon_eligible' => $payload['parking']['coupon_eligible'] ?? true,
         'parking_subtotal' => $parkingSubtotal,
         'access_fee' => $accessFee,
         'total' => $total,
@@ -133,8 +134,10 @@ function reservation_email_template(array $context, string $adminIntro): string
         . $context['lot_address'] . '<br>Phone: ' . e($context['lot_phone']) . ' <br>'
         . 'Pricing: <b>' . e($context['rate']) . '/24 hours</b> <br>'
         . '<strong>Rates subject to change without notice.</strong><br>'
-        . 'Lock $20.95 Rate By Presenting <a href="' . e($context['coupon_url']) . '">Coupon</a> <br>'
-        . '**Restrictions Apply** <br><br><br></td>'
+        . ($context['coupon_eligible']
+            ? 'Present your <a href="' . e($context['coupon_url']) . '">coupon</a> at exit for this rate. Restrictions apply.'
+            : 'Regular rate. The coupon requires a minimum stay of 48 hours.')
+        . '<br><br><br></td>'
         . '<td height="10" class="mobileOn">&nbsp;</td>'
         . '<td width="300" class="mobile" align="left" valign="top">'
         . '<b>Customer Name:</b> ' . e($context['customer_name']) . '<br>'
@@ -157,7 +160,9 @@ function reservation_email_rate_table(array $context): string
         . '<tr><td>Parking - Daily (' . e($context['days']) . ' @ ' . e($context['rate']) . ')</td><td>' . e($context['parking_subtotal']) . '</td></tr>'
         . '<tr><td>' . e($context['access_fee_label']) . '</td><td>' . e($context['access_fee']) . '</td></tr>'
         . '<tr class="table-active"><td><strong>Total Amount</strong><br>'
-        . '<span style="color:#ce363f">(Payment due at Exit - Rate By Presenting Coupon - Regular Rate $24.95)</span>'
+        . '<span style="color:#ce363f">Payment due at exit.'
+        . ($context['coupon_eligible'] ? ' Present coupon for discounted rate. Regular rate $24.95.' : '')
+        . '</span>'
         . '</td><td><strong>' . e($context['total']) . '</strong></td></tr>'
         . '</table>';
 }

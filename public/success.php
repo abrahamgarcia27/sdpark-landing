@@ -123,7 +123,7 @@ $reservation = $payload ? reservation_public_view($payload) : [];
               <dd><?= htmlspecialchars($reservation['days']) ?></dd>
             </div>
             <div>
-              <dt>Coupon daily rate</dt>
+              <dt><?= $reservation['coupon_eligible'] ? 'Coupon' : 'Regular' ?> daily rate</dt>
               <dd><?= htmlspecialchars($reservation['daily_rate']) ?></dd>
             </div>
             <div>
@@ -146,12 +146,15 @@ $reservation = $payload ? reservation_public_view($payload) : [];
     <?php if (is_array($processResult)): ?>
       <p class="receipt-note">
         <?= !empty($processResult['emails']['customer']) ? 'A confirmation email has been sent.' : 'A confirmation email will be sent shortly.' ?>
-        Your estimate uses the SD Park coupon daily rate and includes the access fee.
+        Your estimate includes the access fee.
+        <?= $reservation['coupon_eligible'] ? 'Present your coupon at exit for the discounted rate.' : 'The regular rate applies to stays under 48 hours.' ?>
       </p>
     <?php endif; ?>
 
     <div class="receipt-actions">
-      <a class="button" href="<?= htmlspecialchars((string) $couponUrl) ?>">Get Coupon</a>
+      <?php if (!empty($reservation['coupon_eligible'])): ?>
+        <a class="button" href="<?= htmlspecialchars((string) $couponUrl) ?>">Get Coupon</a>
+      <?php endif; ?>
       <a class="button" href="<?= htmlspecialchars(app_url('/')) ?>">Back to home</a>
       <a class="button button--ghost" href="tel:+16192911234">Call SD Park</a>
     </div>

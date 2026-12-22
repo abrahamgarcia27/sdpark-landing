@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
 
+const REGULAR_RATE_CENTS = 2495;
+const COUPON_MIN_DAYS = 2;
+
 function parking_lots(): array
 {
     return [
@@ -132,18 +135,28 @@ function reservation_datetime(string $date, string $time): ?DateTimeImmutable
     return $dateTime;
 }
 
-function reservation_days(array $reservation): int
+function reservation_pricing(array $reservation): array
 {
     $start = reservation_datetime($reservation['dropoff_date'], $reservation['dropoff_time']);
     $end = reservation_datetime($reservation['pickup_date'], $reservation['pickup_time']);
+    $duration = $start && $end ? reservation_duration_days($start, $end) : 0;
+    // Only billing rounds up partial days. Coupon eligibility uses elapsed time.
+    $eligible = $duration >= COUPON_MIN_DAYS;
+    $days = max(1, (int) ceil($duration));
+    $lots = parking_lots();
+    $lot = $lots[$reservation['lot'] ?? 'lot-a'] ?? $lots['lot-a'];
+    $rate = $eligible ? $lot['daily_rate_cents'] : REGULAR_RATE_CENTS;
+    return [
+        'days' => $days,
+        'coupon_eligible' => $eligible,
+        'daily_rate_cents' => $rate,
+        'subtotal_cents' => $days * $rate,
+    ];
+}
 
-    if (!$start || !$end || $end <= $start) {
-        return 1;
-    }
-
-    $hours = ($end->getTimestamp() - $start->getTimestamp()) / 3600;
-
-    return max(1, (int) ceil($hours / 24));
+function reservation_days(array $reservation): int
+{
+    return reservation_pricing($reservation)['days'];
 }
 
 function reservation_duration_days(DateTimeImmutable $start, DateTimeImmutable $end): float
@@ -153,8 +166,5 @@ function reservation_duration_days(DateTimeImmutable $start, DateTimeImmutable $
 
 function reservation_total_cents(array $reservation): int
 {
-    $lots = parking_lots();
-    $lot = $lots[$reservation['lot']] ?? $lots['lot-a'];
-
-    return reservation_days($reservation) * $lot['daily_rate_cents'];
+    return reservation_pricing($reservation)['subtotal_cents'];
 }

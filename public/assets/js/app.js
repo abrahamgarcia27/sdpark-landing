@@ -15,6 +15,13 @@
   const lotSelect = form.querySelector('[data-rate-source]');
   const lotPills = Array.from(form.querySelectorAll('[data-lot-pill]'));
   const estimateTotal = form.querySelector('[data-estimate-total]');
+  const rateNote = form.querySelector('[data-rate-note]');
+  const regularRate = Number(form.dataset.regularRate);
+  const couponMinDays = Number(form.dataset.couponMinDays);
+  const lotClock = new Intl.DateTimeFormat('en-US', {
+    timeZone: form.dataset.timeZone, year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', hourCycle: 'h23'
+  });
   const steps = Array.from(form.querySelectorAll('[data-form-step]'));
   const indicators = Array.from(form.querySelectorAll('[data-step-indicator]'));
   const summaryDropoff = form.querySelector('[data-summary-dropoff]');
@@ -89,12 +96,21 @@
       return null;
     }
 
-    return new Date(`${dateInput.value}T${timeInput.value}:00`);
+    return lotDateTime(dateInput.value, timeInput.value);
   }
 
-  function selectedRateCents() {
-    const selected = lotSelect.options[lotSelect.selectedIndex];
-    return Number(selected.dataset.rate || 2095);
+  // Resolve local parking times even when the visitor observes a different DST schedule.
+  function lotDateTime(date, time) {
+    const target = Date.parse(`${date}T${time}:00Z`);
+    let instant = target;
+    for (let i = 0; i < 4; i++) {
+      const parts = {};
+      lotClock.formatToParts(instant).forEach(part => { parts[part.type] = Number(part.value); });
+      const offset = target - Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
+      if (!offset) return new Date(instant);
+      instant += offset;
+    }
+    return null;
   }
 
   function selectedLabel(select) {
@@ -152,7 +168,7 @@
 
       const start = dateTime(startDate, startTime);
       const end = dateTime(endDate, endTime);
-      const now = new Date(`${currentDateValue}T${currentTimeValue}:00`);
+      const now = lotDateTime(currentDateValue, currentTimeValue);
 
       if (!start || !end || end <= start) {
         showStepError(stepIndex, 'Pick-up must be after drop-off.');
@@ -219,7 +235,17 @@
       days = reservationDays(start, end);
     }
 
-    estimateTotal.textContent = currency.format(((selectedRateCents() * days) + accessFeeCents) / 100);
+    const eligible = start && end && reservationDurationDays(start, end) >= couponMinDays;
+    const rate = eligible ? Number(lotSelect.selectedOptions[0].dataset.rate) : regularRate;
+    lotPills.forEach(function (pill) {
+      const label = pill.querySelector('[data-lot-rate]');
+      const cents = eligible ? Number(label.dataset.lotRate) : regularRate;
+      label.textContent = currency.format(cents / 100) + '/day';
+    });
+    rateNote.textContent = eligible
+      ? 'Coupon rate. Present your coupon at exit.'
+      : 'Regular rate. Coupon requires a 48-hour stay.';
+    estimateTotal.textContent = currency.format((rate * days + accessFeeCents) / 100);
   }
 
   function syncLotPills() {
