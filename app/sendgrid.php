@@ -12,10 +12,13 @@ function sendgrid_is_configured(): bool
         && config('ADMIN_EMAIL', '') !== '';
 }
 
+const HOLIDAY_COUPON_NOTICE = 'Holiday restrictions: Coupon not valid November 23-30, 2027 (Thanksgiving), or December 23, 2027 through January 3, 2028 (Christmas). Regular rates apply during these periods.';
+
 function reservation_email_html(array $payload, string $audience): string
 {
     $payload = ensure_confirmation_number($payload);
     $context = reservation_email_context($payload);
+    $context['holiday_notice'] = $audience === 'customer' ? HOLIDAY_COUPON_NOTICE : '';
     $adminIntro = '';
 
     if ($audience === 'admin') {
@@ -40,6 +43,9 @@ function reservation_email_text(array $payload, string $audience): string
 
     $lines[] = '';
     $lines[] = 'Rates subject to change without notice.';
+    if ($audience === 'customer') {
+        $lines[] = HOLIDAY_COUPON_NOTICE;
+    }
 
     return implode("\n", $lines);
 }
@@ -137,6 +143,9 @@ function reservation_email_template(array $context, string $adminIntro): string
         . ($context['coupon_eligible']
             ? 'Present your <a href="' . e($context['coupon_url']) . '">coupon</a> at exit for this rate. Restrictions apply.'
             : 'Regular rate. The coupon requires a minimum stay of 48 hours.')
+        . (!empty($context['holiday_notice'])
+            ? '<br><small style="font-size:12px;line-height:17px;color:#333;">' . e($context['holiday_notice']) . '</small>'
+            : '')
         . '<br><br><br></td>'
         . '<td height="10" class="mobileOn">&nbsp;</td>'
         . '<td width="300" class="mobile" align="left" valign="top">'
